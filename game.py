@@ -56,7 +56,7 @@ class Hangman:
                 "attempts_left": self.attempts_left,
                 "max_attempts": self.max_attempts,
                 "status": self.status,
-                "state": {}
+                #"state": {}
                 }
         if self.status != "playing":
             state["secret_word"] = self.secret_word
