@@ -1,9 +1,12 @@
 from fastapi import FastAPI, HTTPException
 from game import Hangman
 from pydantic import BaseModel
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 import uuid
 
 app = FastAPI()
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 games = {}
 
@@ -15,7 +18,7 @@ class GuessRequest(BaseModel):
 
 @app.get("/")
 def root():
-    return {"message": "Hangman API is running"}
+    return FileResponse("static/index.html")
 
 @app.get("/health")
 def stat():
