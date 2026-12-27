@@ -4,7 +4,9 @@ const difficultySelect = document.getElementById("difficulty");
 const startBtn = document.getElementById("start-btn");
 const wordEl = document.getElementById("word");
 const attemptsEl = document.getElementById("attempts");
-const messageEl = document.getElementById("message")
+const messageEl = document.getElementById("message");
+const keyboardEl = document.getElementById("keyboard")
+
 
 async function startGame() {
     const difficulty = difficultySelect.value;
@@ -18,7 +20,42 @@ async function startGame() {
     wordEl.textContent = data.masked_word;
     attemptsEl.textContent = "Attempts left: " + data.attempts_left;
     messageEl.textContent = "";
+    renderKeyboard();
 }
+
+function renderKeyboard(){
+    keyboardEl.innerHTML = "";
+    for (const letter of "abcdefghijklmnopqrstuvwxyz"){
+        const btn = document.createElement("button");
+        btn.textContent = letter.toUpperCase();
+        btn.addEventListener("click", () => makeGuess(letter, btn));
+        keyboardEl.appendChild(btn);
+    }
+}
+
+async function makeGuess(letter, btn) {
+    const response = await fetch(`/games/${currentGameId}/guess`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({letter: letter}),
+    });
+    if (!response.ok){
+        const err = await response.json();
+        messageEl.textContent = err.detail;
+        return;
+    }
+    const data = await response.json();
+    btn.disabled = true;
+    wordEl.textContent = data.masked_word;
+    attemptsEl.textContent = "Attempts left: " + data.attempts_left;
+
+    if (data.status === "won"){
+        messageEl.textContent = "You won! Word: " + data.secret_word;
+    } else if (data.status === "lost"){
+        messageEl.textContent = "You lost! Word: " + data.secret_word;
+    }
+}
+
 startBtn.addEventListener("click", startGame);
 
 
