@@ -21,6 +21,7 @@ async function startGame() {
     attemptsEl.textContent = "Attempts left: " + data.attempts_left;
     messageEl.textContent = "";
     renderKeyboard();
+    updateHangman(data.attempts_left, data.max_attempts);
 }
 
 function renderKeyboard(){
@@ -53,6 +54,19 @@ async function makeGuess(letter, btn) {
         messageEl.textContent = "You won! Word: " + data.secret_word;
     } else if (data.status === "lost"){
         messageEl.textContent = "You lost! Word: " + data.secret_word;
+    }
+    updateHangman(data.attempts_left, data.max_attempts);
+}
+
+function updateHangman(attemptsLeft, maxAttempts){
+    const mistakes = maxAttempts - attemptsLeft;
+    const parts = document.querySelectorAll(".body-part");
+    for (let i = 0; i < parts.length; i++){
+        if (i < mistakes){
+            parts[i].style.display = "block";
+        } else{
+            parts[i].style.display = "none";
+        }
     }
 }
 
