@@ -1,0 +1,39 @@
+body {
+    font-family: sans-serif;
+    background: #1e1e2e;
+    color: #f5f5f5;
+    text-align: center;
+}
+
+#word {
+    font-family: sans-serif;
+    font-size: 36px;
+    margin: 20px 0;
+    color: rgb(149, 124, 151);
+    text-align: center;
+}
+
+#keyboard {
+    text-align: center;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: repeat(9, 44px);
+    gap: 8px;
+    justify-content: center;
+}
+
+#keyboard button{
+    padding: 10px;
+    color: rgb(76, 94, 109);
+    border-radius: 6px;
+    border-color: beige;
+}
+
+#keyboard button:disabled{
+    padding: 10px;
+    color: azure;
+    border-radius: 6px;
+    border-color: bisque;
+    opacity: 0.35;
+    cursor: not-allowed;
+}
