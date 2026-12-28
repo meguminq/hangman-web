@@ -5,7 +5,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 import uuid
 from database import engine, Base, SessionLocal
-from models import GameResult
+from models import GameResult, User
 
 app = FastAPI()
 Base.metadata.create_all(bind=engine)
