@@ -4,8 +4,11 @@ from pydantic import BaseModel
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 import uuid
+from database import engine, Base, SessionLocal
+from models import GameResult
 
 app = FastAPI()
+Base.metadata.create_all(bind=engine)
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 games = {}
@@ -55,12 +58,36 @@ def gm_turn(game_id: str, request: GuessRequest):
     game = games[game_id]
     try:
         state = game.guess(request.letter)
+        if game.status != "playing":
+            db = SessionLocal()
+            try:
+                result = GameResult(
+                    secret_word=game.secret_word,
+                    difficulty=game.difficulty,
+                    status=game.status,
+                    attempts_used=game.max_attempts - game.attempts_left,
+                )
+                db.add(result)
+                db.commit()
+            finally:
+                db.close()
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     
     state["game_id"] = game_id
     
     return state
+
+@app.get("/history")
+def games_history():
+    db = SessionLocal()
+    try:
+        results = db.query(GameResult).order_by(GameResult.id.desc()).limit(20).all()
+    finally:
+        db.close()
+    return results
+
+    
 
 
     
