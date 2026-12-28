@@ -1,9 +1,9 @@
 import random
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Header
 from pydantic import BaseModel
 from database import SessionLocal
 from models import User
-from auth import hash_password
+from auth import hash_password, verify_password, create_access_token, decode_access_token
 from redis_client import redis_client
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -61,7 +61,52 @@ def verify_email(request: VerifyRequest):
         db.close()
     redis_client.delete(f"verify:{email}")
     return {"message": "Email verified successfully"}
-            
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+@router.post("/login")
+def login_into(request: LoginRequest):
+    email = request.email.strip().lower()
+    db = SessionLocal()
+    try:
+        user = db.query(User).filter(User.email == email).first()
+        if not user or not verify_password(request.password, user.password_hash):
+            raise HTTPException(401, detail="Invalid email or password")
+        if not user.is_verified:
+            raise HTTPException(403, detail="Please, verify ur email first")
+        token = create_access_token(user.id)
+        return {"access_token": token,
+                "token_type": "bearer",
+                "username": user.username
+                }
+    finally:
+        db.close()
+
+@router.get("/me")
+def get_me(authorization: str | None = Header(default=None)):
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(401, detail="Not authenticated")
+    token = authorization.replace("Bearer ", "")
+    user_id = decode_access_token(token)
+    if not user_id:
+        raise HTTPException(401, detail="Invalid token")
+    db = SessionLocal()
+    try:
+        user = db.query(User).filter(User.id == user_id).first()
+        if not user:
+            raise HTTPException(404, detail="there's no user")
+        else:
+            return {"id": user_id,
+                    "username": user.username,
+                    "email": user.email
+                    }
+    finally:
+        db.close()
+    
+
+        
         
     
 
