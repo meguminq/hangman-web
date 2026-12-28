@@ -6,8 +6,10 @@ from fastapi.responses import FileResponse
 import uuid
 from database import engine, Base, SessionLocal
 from models import GameResult, User
+from auth_routes import router as auth_router
 
 app = FastAPI()
+app.include_router(auth_router)
 Base.metadata.create_all(bind=engine)
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
